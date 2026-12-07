@@ -65,6 +65,15 @@
 //! link is ignored. Discovery inside the document itself is [`c2pa-html`]'s
 //! job.
 //!
+//! This crate never inspects the asset body, so applying that precedence is the
+//! caller's responsibility. C2PA Technical Specification 2.5 (Locating the
+//! Active Manifest, Embedded): "If an asset has both an embedded C2PA Manifest
+//! Store and a `Link` header indicating the presence of a remote C2PA Manifest
+//! Store, the embedded C2PA Manifest Store shall be considered the active
+//! manifest and the remote C2PA Manifest Store shall be ignored." Consult the
+//! `Link` header only when no embedded Manifest Store was found ("By `Link`
+//! header", anchor `_by_link_header`).
+//!
 //! [Tower]: https://crates.io/crates/tower
 //! [`c2pa-html`]: https://crates.io/crates/c2pa-html
 

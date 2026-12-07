@@ -1,8 +1,15 @@
-### c2pa-http
+<!-- repo-header:start -->
+<img src="https://github.com/writerslogic.png?size=160" alt="c2pa-http logo" width="120" align="left">
 
-C2PA manifest discovery over HTTP: the c2pa-manifest Link header (RFC 8288), with a Tower middleware.
+<h1>c2pa-http</h1>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/writerslogic/c2pa-http/ci.yml?branch=main&label=CI)](https://github.com/writerslogic/c2pa-http/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/writerslogic/c2pa-http)](https://securityscorecards.dev/viewer/?uri=github.com/writerslogic/c2pa-http) [![crates.io](https://img.shields.io/crates/v/c2pa-http.svg)](https://crates.io/crates/c2pa-http) [![License](https://img.shields.io/crates/l/c2pa-http.svg)](#license)
+<p><strong>C2PA manifest discovery over HTTP: the c2pa-manifest Link header (RFC 8288), with a Tower middleware</strong></p>
+
+<br clear="left">
+
+[![CI](https://img.shields.io/github/actions/workflow/status/writerslogic/c2pa-http/ci.yml?style=flat-square&labelColor=20232a&branch=main&label=CI)](https://github.com/writerslogic/c2pa-http/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/writerslogic/c2pa-http?style=flat-square&labelColor=20232a&label=OpenSSF)](https://securityscorecards.dev/viewer/?uri=github.com/writerslogic/c2pa-http) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14412/badge)](https://www.bestpractices.dev/projects/14412) [![License](https://img.shields.io/github/license/writerslogic/c2pa-http?style=flat-square&labelColor=20232a&color=007ec6&label=license)](https://github.com/writerslogic/c2pa-http/blob/main/LICENSE-APACHE) [![Code of Conduct](https://img.shields.io/badge/code%20of%20conduct-Contributor%20Covenant%202.1-6a4c93?style=flat-square&labelColor=20232a)](https://github.com/writerslogic/c2pa-http/blob/main/CODE_OF_CONDUCT.md) [![C2PA](https://img.shields.io/badge/standard-C2PA%20related-6a4c93?style=flat-square&labelColor=20232a)](https://c2pa.org/) [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-EA4AAA?style=flat-square&labelColor=20232a)](https://github.com/sponsors/dcondrey) <a href="https://crates.io/crates/c2pa-http"><img src="https://img.shields.io/crates/v/c2pa-http.svg?style=flat-square&labelColor=20232a&color=007ec6" alt="crates.io"></a> <a href="https://docs.rs/c2pa-http"><img src="https://img.shields.io/docsrs/c2pa-http?style=flat-square&labelColor=20232a&color=007ec6" alt="docs.rs"></a>
+[![C2PA 2.5 | Compliant](https://img.shields.io/badge/C2PA_2.5-Compliant-2ea44f?style=flat-square)](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html)
+<!-- repo-header:end -->
 
 ## Overview
 
@@ -31,6 +38,16 @@ all the others: a document embedding its manifest via
 [`c2pa-html`](https://crates.io/crates/c2pa-html) can *also* advertise one over
 HTTP. When both forms are present, the embedded Manifest Store is authoritative
 and the remote `Link` is ignored.
+
+Precedence is the caller's responsibility: this crate never inspects the asset
+body, so it cannot tell whether an embedded Manifest Store exists. C2PA
+Technical Specification 2.5, Locating the Active Manifest, Embedded (General),
+says: "If an asset has both an embedded C2PA Manifest Store and a `Link` header
+indicating the presence of a remote C2PA Manifest Store, the embedded C2PA
+Manifest Store shall be considered the active manifest and the remote C2PA
+Manifest Store shall be ignored." A validator should consult the `Link` header
+only after finding no embedded Manifest Store ("By `Link` header", anchor
+`_by_link_header`).
 
 This crate owns two things:
 
@@ -85,7 +102,7 @@ assert_eq!(found.uri, "https://a.example/m.c2pa");
 
 A target may name a Manifest Store *already embedded* in the asset, via a JUMBF
 URI fragment. Referencing a specific manifest inside the store is not permitted,
-and a validator must ignore the `childlabel` portion — so it is discarded:
+and a validator shall ignore the `childlabel` portion — so it is discarded:
 
 ```rust
 use c2pa_http::link;
